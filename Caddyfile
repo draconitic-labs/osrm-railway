@@ -1,0 +1,49 @@
+{
+	admin off
+	auto_https off
+}
+
+:{$PORT} {
+	root * /srv
+
+	handle / {
+		file_server
+	}
+	handle /status.json {
+		root * /tmp/osrm
+		header Cache-Control no-store
+		file_server
+	}
+	handle /healthz {
+		rewrite * /nearest/v1/driving/0,0
+		reverse_proxy 127.0.0.1:5000
+	}
+	handle {
+		header Access-Control-Allow-Origin *
+		@preflight method OPTIONS
+		handle @preflight {
+			header Access-Control-Allow-Headers Authorization
+			respond 204
+		}
+		@denied {
+			expression `"{$API_KEY}" != ""`
+			not header Authorization "Bearer {$API_KEY}"
+			not query key={$API_KEY}
+		}
+		handle @denied {
+			header Content-Type application/json
+			respond `{"code":"Unauthorized","message":"Add ?key=YOUR_API_KEY, or the header Authorization: Bearer YOUR_API_KEY"}` 401
+		}
+		handle {
+			uri query -key
+			reverse_proxy 127.0.0.1:5000 {
+				header_down -Access-Control-Allow-Origin
+			}
+		}
+	}
+	handle_errors {
+		header Access-Control-Allow-Origin *
+		header Content-Type application/json
+		respond `{"code":"NotReady","message":"The map is still being prepared. See /status.json"}` 503
+	}
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>OSRM routing server</title>
+<style>
+  :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+  body { max-width: 40rem; margin: 3rem auto; padding: 0 1rem; }
+  label { display: block; margin: 0.8rem 0; }
+  input { display: block; width: 100%; box-sizing: border-box; font: inherit; padding: 0.4rem; }
+  button { font: inherit; padding: 0.4rem 1rem; }
+  code { overflow-wrap: anywhere; }
+  output { display: block; margin-top: 1rem; min-height: 4rem; }
+</style>
+<h1>OSRM routing server</h1>
+<p id="status">Checking the map…</p>
+<form>
+  <label>From (longitude,latitude) <input name="from" required pattern="-?[0-9.]+ *, *-?[0-9.]+" placeholder="9.5209,47.1410"></label>
+  <label>To (longitude,latitude) <input name="to" required pattern="-?[0-9.]+ *, *-?[0-9.]+" placeholder="9.5366,47.1660"></label>
+  <label>API key <input name="key" type="password" autocomplete="off"></label>
+  <button>Find the route</button>
+  <output></output>
+</form>
+<p>Every request is described in the <a href="https://github.com/Project-OSRM/osrm-backend/blob/v26.11.0/docs/http.md">OSRM API documentation</a>. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+<script>
+  const status = document.querySelector('#status'), form = document.querySelector('form'), out = document.querySelector('output');
+  async function check() {
+    const s = await (await fetch('/status.json')).json();
+    const map = s.map.replace(/^https:\/\/download\.geofabrik\.de\/|-latest\.osm\.pbf$/g, '');
+    status.textContent = s.status === 'ready'
+      ? `Ready. Map: ${map}, downloaded ${s.map_downloaded.slice(0, 10)}. Profile: ${s.profile}.`
+      : `Now ${s.status}. Map: ${map}.`;
+    if (s.status !== 'ready') setTimeout(check, 5000);
+  }
+  check().catch(() => { status.textContent = 'The status could not be read.'; });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = new FormData(form), strip = v => v.replace(/\s/g, '');
+    const path = `/route/v1/driving/${strip(f.get('from'))};${strip(f.get('to'))}`;
+    out.textContent = 'Asking…';
+    try {
+      const r = await (await fetch(path, f.get('key') ? { headers: { Authorization: `Bearer ${f.get('key')}` } } : {})).json();
+      out.textContent = r.code === 'Ok'
+        ? `${(r.routes[0].distance / 1000).toFixed(1)} km, ${Math.round(r.routes[0].duration / 60)} minutes. `
+        : `${r.message || r.code}. `;
+      const c = document.createElement('code');
+      c.textContent = location.origin + path;
+      out.append(c);
+    } catch { out.textContent = 'The server did not answer.'; }
+  });
+</script>
+</html>

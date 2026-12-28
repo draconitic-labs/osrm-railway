@@ -1,0 +1,65 @@
+# OSRM on Railway
+
+Your own routing server: driving, cycling or walking routes, travel-time tables, and matching GPS tracks to roads.
+
+[OSRM](https://github.com/Project-OSRM/osrm-backend) answers the requests. It normally needs a map downloaded and prepared by hand with three commands. This repository does that for you, keeps the result on a volume, puts an API key in front, and fetches a fresh map every month.
+
+## Choose the map
+
+Set `MAP` to a region on [Geofabrik](https://download.geofabrik.de/). Open the region there and copy the part of its address between the site name and `-latest.osm.pbf`:
+
+- `europe/liechtenstein`, the default, is tiny and good for a first try
+- `north-america/us/delaware`
+- `europe/switzerland`
+
+`MAP` can also be the full address of any `.osm.pbf` file. Changing it and redeploying prepares the new map.
+
+Memory is what decides how large a map you can use. Measured with the `car` profile:
+
+| Region | Download | Memory while preparing | Memory while serving | Volume |
+| --- | --- | --- | --- | --- |
+| Liechtenstein | 3.5 MB | under 1 GB | 30 MB | under 0.1 GB |
+| Delaware | 22 MB | 0.7 GB | 105 MB | 0.15 GB |
+
+## Ask for a route
+
+Open your Railway domain to see whether the map is ready and to try a route. Coordinates are longitude first.
+
+```sh
+curl "https://your-domain/route/v1/driving/9.5209,47.1410;9.5366,47.1660?key=$API_KEY"
+```
+
+The key can go in the address as `key`, or in a header: `Authorization: Bearer YOUR_API_KEY`. Requests from a web page are allowed from any site, so a key used in a public page can be copied by its visitors.
+
+All services (`route`, `table`, `match`, `trip`, `nearest`, `tile`) are in the [OSRM API documentation](https://github.com/Project-OSRM/osrm-backend/blob/v26.11.0/docs/http.md).
+
+## Settings
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `MAP` | `europe/liechtenstein` | A Geofabrik region, or the address of an `.osm.pbf` file |
+| `PROFILE` | `car` | `car`, `bicycle` or `foot` |
+| `API_KEY` | generated | Needed for every request. Empty means open to everyone. |
+| `REFRESH_DAYS` | `30` | Fetch a fresh map when this one is older. `0` means never. |
+| `THREADS` | `4` | More threads prepare the map faster and use more memory |
+| `OSRM_OPTIONS` | empty | Extra options for `osrm-routed`, for example `--max-table-size 500` |
+
+## Good to know
+
+- The old map keeps answering while a fresh one is prepared, and preparing needs the extra memory and disk space shown above. In our test one request in 110 failed at the moment of the change.
+- After a restart the server is ready in about a second, because the prepared map stays on the volume.
+- If the service stops while preparing, it probably ran out of memory. Raise the limit or choose a smaller region.
+- Routes use normal speeds. There is no live traffic.
+
+## Run it anywhere else
+
+```sh
+docker build -t osrm-server .
+docker run -e MAP=europe/liechtenstein -e API_KEY=choose-one -p 8080:8080 -v osrm:/data osrm-server
+```
+
+## Licenses
+
+The files here are under the [MIT license](LICENSE). The image also contains [OSRM](https://github.com/Project-OSRM/osrm-backend) (BSD-2-Clause) and [Caddy](https://github.com/caddyserver/caddy) (Apache-2.0). Map data is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the ODbL: show that credit wherever you show the routes. This is a community package, not made by the OSRM project.
+
+Questions: open an issue, or ask on the template's page on Railway.
