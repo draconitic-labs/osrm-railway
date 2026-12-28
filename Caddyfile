@@ -15,8 +15,7 @@
 		file_server
 	}
 	handle /healthz {
-		rewrite * /nearest/v1/driving/0,0
-		reverse_proxy 127.0.0.1:5000
+		respond ok
 	}
 	handle {
 		header Access-Control-Allow-Origin *
