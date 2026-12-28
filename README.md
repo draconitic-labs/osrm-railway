@@ -2,7 +2,7 @@
 
 Your own routing server: driving, cycling or walking routes, travel-time tables, and matching GPS tracks to roads.
 
-[OSRM](https://github.com/Project-OSRM/osrm-backend) answers the requests. It normally needs a map downloaded and prepared by hand with three commands. This repository does that for you, keeps the result on a volume, puts an API key in front, and fetches a fresh map every month.
+Pick a region. The server downloads its [OpenStreetMap](https://www.openstreetmap.org) data, prepares it, answers requests with [OSRM](https://github.com/Project-OSRM/osrm-backend) behind your API key, and fetches a fresh map every month.
 
 ## Choose the map
 
@@ -14,12 +14,13 @@ Set `MAP` to a region on [Geofabrik](https://download.geofabrik.de/). Open the r
 
 `MAP` can also be the full address of any `.osm.pbf` file. Changing it and redeploying prepares the new map.
 
-Memory is what decides how large a map you can use. Measured with the `car` profile:
+Memory decides how large a map you can use:
 
 | Region | Download | Memory while preparing | Memory while serving | Volume |
 | --- | --- | --- | --- | --- |
 | Liechtenstein | 3.5 MB | under 1 GB | 30 MB | under 0.1 GB |
 | Delaware | 22 MB | 0.7 GB | 105 MB | 0.15 GB |
+| Indiana | 205 MB | 4.2 GB | 1.3 GB | 1.8 GB |
 
 ## Ask for a route
 
@@ -46,7 +47,7 @@ All services (`route`, `table`, `match`, `trip`, `nearest`, `tile`) are in the [
 
 ## Good to know
 
-- The old map keeps answering while a fresh one is prepared, and preparing needs the extra memory and disk space shown above. In our test one request in 110 failed at the moment of the change.
+- The old map keeps answering while a fresh one is prepared, so leave room for the memory above and twice the volume. A request at the moment of the change can fail; send it again.
 - After a restart the server is ready in about a second, because the prepared map stays on the volume.
 - If the service stops while preparing, it probably ran out of memory. Raise the limit or choose a smaller region.
 - Routes use normal speeds. There is no live traffic.
@@ -60,6 +61,6 @@ docker run -e MAP=europe/liechtenstein -e API_KEY=choose-one -p 8080:8080 -v osr
 
 ## Licenses
 
-The files here are under the [MIT license](LICENSE). The image also contains [OSRM](https://github.com/Project-OSRM/osrm-backend) (BSD-2-Clause) and [Caddy](https://github.com/caddyserver/caddy) (Apache-2.0). Map data is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the ODbL: show that credit wherever you show the routes. This is a community package, not made by the OSRM project.
+[MIT](LICENSE). Includes [OSRM](https://github.com/Project-OSRM/osrm-backend) (BSD-2-Clause) and [Caddy](https://github.com/caddyserver/caddy) (Apache-2.0). Map data is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the ODbL: show that credit wherever you show the routes. Not affiliated with the OSRM project.
 
-Questions: open an issue, or ask on the template's page on Railway.
+Questions: open an issue.
