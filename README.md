@@ -4,6 +4,10 @@ Your own routing server: driving, cycling or walking routes, travel-time tables,
 
 Pick a region. The server downloads its [OpenStreetMap](https://www.openstreetmap.org) data, prepares it, answers requests with [OSRM](https://github.com/Project-OSRM/osrm-backend) behind your API key, and fetches a fresh map every month.
 
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/-7HUlM?referralCode=x2gY4d&utm_medium=integration&utm_source=template&utm_campaign=osrm)
+
+New Railway accounts get $20 in credit. This is a referral link, so we earn a share. [Link without referral](https://railway.com/deploy/-7HUlM).
+
 ## Choose the map
 
 Set `MAP` to a region on [Geofabrik](https://download.geofabrik.de/). Open the region there and copy the part of its address between the site name and `-latest.osm.pbf`:
