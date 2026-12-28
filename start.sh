@@ -1,7 +1,7 @@
 #!/bin/bash
 # Prepares the map on the volume, serves it, and refreshes it in the background.
 set -u
-MAP=${MAP:-europe/liechtenstein}
+MAP=${MAP:-Cambridge}
 PROFILE=${PROFILE:-car}
 REFRESH_DAYS=${REFRESH_DAYS:-30}
 THREADS=${THREADS:-4}  # OSRM would use every core of the host, whatever the container may use
@@ -9,14 +9,15 @@ DATA=${DATA_DIR:-/data}
 export API_KEY=${API_KEY:-} PORT=${PORT:-8080}
 
 stop() { echo "$1" >&2; exit 1; }
-[[ $MAP =~ ^[A-Za-z0-9:/._%-]+$ ]] || stop "MAP must be a Geofabrik path such as north-america/us/delaware, or the address of an .osm.pbf file."
+[[ $MAP =~ ^[A-Za-z0-9:/._%-]+$ ]] || stop "MAP must be a city such as Berlin, a Geofabrik region such as north-america/us/delaware, or the address of an .osm.pbf file."
 [[ $PROFILE =~ ^(car|bicycle|foot)$ ]] || stop "PROFILE must be car, bicycle or foot."
 [[ $REFRESH_DAYS =~ ^[0-9]+$ ]] || stop "REFRESH_DAYS must be a whole number. 0 means never."
 [[ $THREADS =~ ^[1-9][0-9]*$ ]] || stop "THREADS must be a whole number."
 [[ $API_KEY =~ ^[A-Za-z0-9_-]*$ ]] || stop "API_KEY may contain letters, digits, - and _ only."
 case $MAP in
   http://* | https://*) url=$MAP ;;
-  *) url=https://download.geofabrik.de/$MAP-latest.osm.pbf ;;
+  */*) url=https://download.geofabrik.de/$MAP-latest.osm.pbf ;;
+  *) url=https://download.bbbike.org/osm/bbbike/$MAP/$MAP.osm.pbf ;;
 esac
 source="$url $PROFILE"
 mkdir -p "$DATA" /tmp/osrm
@@ -31,7 +32,11 @@ build() {
   rm -rf "$DATA/new"
   mkdir -p "$DATA/new"
   status "downloading the map"
-  curl -fsSL --retry 6 --retry-all-errors -o "$DATA/new/map.osm.pbf" "$url" || { status "could not download $url"; return 1; }
+  curl -fsSL --retry 6 --retry-all-errors -o "$DATA/new/map.osm.pbf" "$url" || {
+    status "could not download $url"
+    [[ $url == *geofabrik* ]] && echo "Check the name. Geofabrik also refuses some hosting addresses: move the service to another region, or use a city."
+    return 1
+  }
   status "preparing the map"
   osrm-extract -t "$THREADS" -p "/opt/$PROFILE.lua" "$DATA/new/map.osm.pbf" > /tmp/osrm/build.log 2>&1 &&
     rm "$DATA/new/map.osm.pbf" &&

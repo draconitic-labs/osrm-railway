@@ -10,13 +10,13 @@ New Railway accounts get $20 in credit. This is a referral link, so we earn a sh
 
 ## Choose the map
 
-Set `MAP` to a region on [Geofabrik](https://download.geofabrik.de/). Open the region there and copy the part of its address between the site name and `-latest.osm.pbf`:
+Set `MAP` to one of these, then redeploy:
 
-- `europe/liechtenstein`, the default, is tiny and good for a first try
-- `north-america/us/delaware`
-- `europe/switzerland`
+- a city from [BBBike's list](https://download.bbbike.org/osm/bbbike/), such as `Cambridge`, `Berlin` or `NewYork`
+- a region from [Geofabrik](https://download.geofabrik.de/), such as `north-america/us/delaware` or `europe/switzerland`: the part of the file's address between the site name and `-latest.osm.pbf`
+- the address of any `.osm.pbf` file
 
-`MAP` can also be the full address of any `.osm.pbf` file. Changing it and redeploying prepares the new map.
+Geofabrik refuses connections from some hosting addresses, Railway's Amsterdam region among them. If the log says so, move the service to another region.
 
 Memory decides how large a map you can use:
 
@@ -31,7 +31,7 @@ Memory decides how large a map you can use:
 Open your Railway domain to see whether the map is ready and to try a route. Coordinates are longitude first.
 
 ```sh
-curl "https://your-domain/route/v1/driving/9.5209,47.1410;9.5366,47.1660?key=$API_KEY"
+curl "https://your-domain/route/v1/driving/0.1218,52.2053;0.1373,52.1943?key=$API_KEY"
 ```
 
 The key can go in the address as `key`, or in a header: `Authorization: Bearer YOUR_API_KEY`. Requests from a web page are allowed from any site, so a key used in a public page can be copied by its visitors.
@@ -42,7 +42,7 @@ All services (`route`, `table`, `match`, `trip`, `nearest`, `tile`) are in the [
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `MAP` | `europe/liechtenstein` | A Geofabrik region, or the address of an `.osm.pbf` file |
+| `MAP` | `Cambridge` | A city, a region, or the address of an `.osm.pbf` file |
 | `PROFILE` | `car` | `car`, `bicycle` or `foot` |
 | `API_KEY` | generated | Needed for every request. Empty means open to everyone. |
 | `REFRESH_DAYS` | `30` | Fetch a fresh map when this one is older. `0` means never. |
@@ -60,7 +60,7 @@ All services (`route`, `table`, `match`, `trip`, `nearest`, `tile`) are in the [
 
 ```sh
 docker build -t osrm-server .
-docker run -e MAP=europe/liechtenstein -e API_KEY=choose-one -p 8080:8080 -v osrm:/data osrm-server
+docker run -e MAP=Cambridge -e API_KEY=choose-one -p 8080:8080 -v osrm:/data osrm-server
 ```
 
 ## Licenses

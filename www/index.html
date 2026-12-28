@@ -15,8 +15,8 @@
 <h1>OSRM routing server</h1>
 <p id="status">Checking the map…</p>
 <form>
-  <label>From (longitude,latitude) <input name="from" required pattern="-?[0-9.]+ *, *-?[0-9.]+" placeholder="9.5209,47.1410"></label>
-  <label>To (longitude,latitude) <input name="to" required pattern="-?[0-9.]+ *, *-?[0-9.]+" placeholder="9.5366,47.1660"></label>
+  <label>From (longitude,latitude) <input name="from" required pattern="-?[0-9.]+ *, *-?[0-9.]+" placeholder="0.1218,52.2053"></label>
+  <label>To (longitude,latitude) <input name="to" required pattern="-?[0-9.]+ *, *-?[0-9.]+" placeholder="0.1373,52.1943"></label>
   <label>API key <input name="key" type="password" autocomplete="off"></label>
   <button>Find the route</button>
   <output></output>
@@ -26,7 +26,7 @@
   const status = document.querySelector('#status'), form = document.querySelector('form'), out = document.querySelector('output');
   async function check() {
     const s = await (await fetch('/status.json')).json();
-    const map = s.map.replace(/^https:\/\/download\.geofabrik\.de\/|-latest\.osm\.pbf$/g, '');
+    const map = s.map.replace(/^https:\/\/download\.(geofabrik\.de|bbbike\.org\/osm\/bbbike\/[^/]+)\/|(-latest)?\.osm\.pbf$/g, '');
     status.textContent = s.status === 'ready'
       ? `Ready. Map: ${map}, downloaded ${s.map_downloaded.slice(0, 10)}. Profile: ${s.profile}.`
       : `Now ${s.status}. Map: ${map}.`;
