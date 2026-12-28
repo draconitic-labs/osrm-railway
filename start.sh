@@ -31,7 +31,7 @@ build() {
   rm -rf "$DATA/new"
   mkdir -p "$DATA/new"
   status "downloading the map"
-  curl -fsSL --retry 3 -o "$DATA/new/map.osm.pbf" "$url" || { status "could not download $url"; return 1; }
+  curl -fsSL --retry 6 --retry-all-errors -o "$DATA/new/map.osm.pbf" "$url" || { status "could not download $url"; return 1; }
   status "preparing the map"
   osrm-extract -t "$THREADS" -p "/opt/$PROFILE.lua" "$DATA/new/map.osm.pbf" > /tmp/osrm/build.log 2>&1 &&
     rm "$DATA/new/map.osm.pbf" &&
